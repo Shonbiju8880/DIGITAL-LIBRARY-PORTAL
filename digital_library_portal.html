@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Library Portal</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--sky:#eff6ff;--ink:#172033;--muted:#64748b;--line:#dbe3ef;--white:#fff;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:var(--ink);line-height:1.55}
+header{background:linear-gradient(120deg,#172554,#1d4ed8);color:white;padding:28px max(5%,calc((100% - 1180px)/2));}
+header h1{margin:0;font-size:clamp(1.7rem,4vw,2.5rem)}header p{margin:7px 0 0;color:#dbeafe}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}nav a{color:white;text-decoration:none;padding:8px 12px;border:1px solid #ffffff55;border-radius:20px;font-size:.9rem}nav a:hover{background:#ffffff22}
+main{max-width:1180px;margin:26px auto;padding:0 18px}.intro{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:22px}.intro h2{margin:0 0 5px}
+section{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin:20px 0;scroll-margin-top:15px}
+h2{font-size:1.35rem;margin:0 0 14px;color:var(--navy)}h3{font-size:1.05rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}
+label{font-weight:600;font-size:.9rem}input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}textarea{min-height:84px;resize:vertical}
+button{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 14px;font-weight:600;cursor:pointer;margin:4px 4px 4px 0}button:hover{filter:brightness(.92)}button.secondary{background:#475569}button.danger{background:#b91c1c}button.success{background:#15803d}
+.result{background:var(--sky);border-left:4px solid var(--blue);padding:10px 12px;border-radius:6px;margin-top:10px;min-height:22px;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:.9rem}.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.book-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;transition:.2s}.book-card h3{color:var(--navy)}.book-card p{margin:5px 0}.book-card.selected{outline:3px solid #60a5fa;background:#eff6ff}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eff6ff;color:var(--navy)}.table-wrap{overflow-x:auto}
+.pill{display:inline-block;background:#dcfce7;color:#166534;border-radius:20px;padding:2px 9px;font-size:.8rem}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.tool{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fcfdff}.tool h3{color:#1e3a8a}.timer{font-size:2rem;font-weight:700;color:var(--navy);margin:8px 0}
+footer{text-align:center;color:var(--muted);padding:28px}
+@media(max-width:600px){section{padding:16px}.intro{padding:17px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Digital Library Portal</h1>
+  <p>Browse books, manage collections, calculate borrowing periods and register members.</p>
+  <nav>
+    <a href="#books">Books</a><a href="#strings">String tools</a><a href="#arrays">Arrays</a><a href="#calculators">Calculators</a><a href="#validation">Validation</a><a href="#members">Members</a><a href="#objects">Objects & timer</a>
+  </nav>
+</header>
+<main>
+<div class="intro">
+  <h2>Welcome to the Digital Library</h2>
+  <p>Use the sections below to explore the library and practise JavaScript. This beginner-friendly demonstration covers all 30 practical tasks. Changes are kept in this page while it is open; no server or database is required.</p>
+  <div class="field"><label for="bookSearch">Search the book collection</label><input id="bookSearch" placeholder="Search by title or author..." oninput="renderBooks()"></div>
+</div>
+
+<section id="books">
+<h2>Book collection</h2>
+<p class="muted">Browse sample books. Use the controls to add or remove a title.</p>
+<div class="grid">
+  <div class="field"><label for="newBook">New book title</label><input id="newBook" placeholder="Enter a book title"></div>
+  <div class="field"><label for="newAuthor">Author</label><input id="newAuthor" placeholder="Enter author name"></div>
+</div>
+<button onclick="addBook()">Add book</button>
+<button class="secondary" onclick="showAllBooks()">Show all books</button>
+<div id="bookList" class="book-grid"></div>
+<div id="bookMessage" class="result" aria-live="polite">Your book collection is ready.</div>
+</section>
+
+<section id="strings">
+<h2>String manipulation (Questions 1–6)</h2>
+<div class="field"><label for="titleInput">Book title</label><input id="titleInput" value="The Secret Garden"></div>
+<div class="field"><label for="descriptionInput">Book description</label><textarea id="descriptionInput">The Secret Garden is a wonderful story about a hidden garden, friendship, and discovery.</textarea></div>
+<div class="field"><label for="authorOld">Author name to replace</label><input id="authorOld" value="Frances Hodgson Burnett"></div>
+<div class="field"><label for="authorNew">Replacement author name</label><input id="authorNew" value="F. H. Burnett"></div>
+<div class="grid">
+ <div class="tool"><h3>1. Reverse the title</h3><button onclick="stringTask(1)">Reverse title</button><div class="result" id="s1"></div></div>
+ <div class="tool"><h3>2. First, third and last characters</h3><button onclick="stringTask(2)">Extract characters</button><div class="result" id="s2"></div></div>
+ <div class="tool"><h3>3. Longest word in description</h3><button onclick="stringTask(3)">Find longest word</button><div class="result" id="s3"></div></div>
+ <div class="tool"><h3>4. Convert title to lowercase</h3><button onclick="stringTask(4)">Convert to lowercase</button><div class="result" id="s4"></div></div>
+ <div class="tool"><h3>5. Replace author name</h3><button onclick="stringTask(5)">Replace author</button><div class="result" id="s5"></div></div>
+ <div class="tool"><h3>6. Count words and special symbols</h3><button onclick="stringTask(6)">Count items</button><div class="result" id="s6"></div></div>
+</div>
+</section>
+
+<section id="arrays">
+<h2>Arrays and array methods (Questions 7–14)</h2>
+<p class="muted">These examples use JavaScript arrays, map(), filter(), indexOf() and splice().</p>
+<div class="grid">
+ <div class="tool"><h3>7. Display all six book titles</h3><button onclick="arrayTask(7)">Display complete list</button><div class="result" id="a7"></div></div>
+ <div class="tool"><h3>8. Display the fourth book</h3><button onclick="arrayTask(8)">Show fourth book</button><div class="result" id="a8"></div></div>
+ <div class="tool"><h3>9. Popup input: last entered book</h3><button onclick="arrayTask(9)">Enter book titles</button><div class="result" id="a9"></div></div>
+ <div class="tool"><h3>10. Find a book's index</h3><input id="findTitle" value="The Hobbit"><button onclick="arrayTask(10)">Find index</button><div class="result" id="a10"></div></div>
+ <div class="tool"><h3>11. Convert titles to uppercase using map()</h3><button onclick="arrayTask(11)">Convert to uppercase</button><div class="result" id="a11"></div></div>
+ <div class="tool"><h3>12. Remove duplicate titles</h3><button onclick="arrayTask(12)">Remove duplicates</button><div class="result" id="a12"></div></div>
+ <div class="tool"><h3>13. Remove unavailable book using splice()</h3><input id="removeIndex" type="number" min="0" value="1"><button onclick="arrayTask(13)">Remove at index</button><div class="result" id="a13"></div></div>
+ <div class="tool"><h3>14. Insert a new book using splice()</h3><input id="insertTitle" value="New Library Book"><input id="insertIndex" type="number" min="0" value="2"><button onclick="arrayTask(14)">Insert book</button><div class="result" id="a14"></div></div>
+</div>
+</section>
+
+<section id="calculators">
+<h2>Functions and calculations (Questions 15–19)</h2>
+<div class="two">
+ <div class="tool"><h3>15. Fine calculator – four operations</h3>
+  <div class="grid"><div class="field"><label>First number</label><input id="calcA" type="number" value="12"></div><div class="field"><label>Second number</label><input id="calcB" type="number" value="3"></div></div>
+  <button onclick="basicCalc('+')">Add</button><button onclick="basicCalc('-')">Subtract</button><button onclick="basicCalc('*')">Multiply</button><button onclick="basicCalc('/')">Divide</button><div class="result" id="c15"></div>
+ </div>
+ <div class="tool"><h3>16. Borrowing fee by number of days</h3><p class="muted">Example rate: €0.50 per borrowing day.</p><div class="field"><label>Borrowing days</label><input id="borrowDays" type="number" min="0" value="7"></div><button onclick="feeCalc()">Calculate fee</button><div class="result" id="c16"></div></div>
+ <div class="tool"><h3>17. Total price of three selected books</h3>
+  <div class="grid"><div class="field"><label>Book 1 (€)</label><input id="price1" type="number" min="0" step=".01" value="10"></div><div class="field"><label>Book 2 (€)</label><input id="price2" type="number" min="0" step=".01" value="12"></div><div class="field"><label>Book 3 (€)</label><input id="price3" type="number" min="0" step=".01" value="8"></div></div>
+  <button onclick="totalPrice()">Calculate total</button><div class="result" id="c17"></div>
+ </div>
+ <div class="tool"><h3>18. Check whether a book ID is a palindrome</h3><div class="field"><label>Book ID</label><input id="bookId" value="12321"></div><button onclick="checkPalindrome()">Check ID</button><div class="result" id="c18"></div></div>
+ <div class="tool"><h3>19. Days remaining before return date</h3><div class="field"><label>Return date</label><input id="returnDate" type="date"></div><button onclick="daysRemaining()">Calculate days remaining</button><div class="result" id="c19"></div></div>
+</div>
+</section>
+
+<section id="validation">
+<h2>Input and validation (Questions 20–23)</h2>
+<div class="two">
+ <div class="tool"><h3>20. Membership number – exactly 8 digits</h3><button onclick="membershipPopup()">Enter membership number</button><div class="result" id="v20"></div></div>
+ <div class="tool"><h3>21. Compare two popup values</h3><p class="muted">Enter two values. Numeric values are added; otherwise they are joined as text.</p><button onclick="comparePopup()">Enter two values</button><div class="result" id="v21"></div></div>
+ <div class="tool"><h3>22. Validate positive integer quantity</h3><div class="field"><label>Book quantity</label><input id="quantity" type="text" value="5"></div><button onclick="validateQuantity()">Validate quantity</button><div class="result" id="v22"></div></div>
+ <div class="tool"><h3>23. Validate email format</h3><div class="field"><label>Email address</label><input id="emailCheck" type="text" value="reader@example.com"></div><button onclick="validateEmail()">Validate email</button><div class="result" id="v23"></div></div>
+</div>
+</section>
+
+<section id="members">
+<h2>Library membership registration (Questions 24–26)</h2>
+<form id="memberForm">
+ <div class="grid">
+  <div class="field"><label for="memberName">Member name *</label><input id="memberName" required></div>
+  <div class="field"><label for="memberEmail">Email *</label><input id="memberEmail" type="email" required></div>
+  <div class="field"><label for="memberPhone">Phone *</label><input id="memberPhone" type="tel" required></div>
+  <div class="field"><label for="memberCategory">Membership category *</label><select id="memberCategory" required><option value="">Choose category</option><option>Student</option><option>Adult</option><option>Senior</option><option>Family</option></select></div>
+  <div class="field"><label for="registrationDate">Registration date *</label><input id="registrationDate" type="date" required></div>
+ </div>
+ <button type="submit" class="success">Register member</button>
+ <button type="reset" class="secondary">Reset form and member table</button>
+</form>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Category</th><th>Registration date</th></tr></thead><tbody id="memberRows"><tr><td colspan="6">No members registered yet.</td></tr></tbody></table></div>
+<div class="result" id="memberMessage">Complete the form to register a member.</div>
+</section>
+
+<section id="objects">
+<h2>Objects, time and events (Questions 27–30)</h2>
+<h3>27–28. Book objects displayed as separate cards</h3>
+<p class="muted">Each card is generated from a JavaScript object with title, author, publication year, category and availability.</p>
+<div id="objectCards" class="book-grid"></div>
+<div class="tool" style="margin-top:20px">
+ <h3>29. Borrowing countdown timer</h3>
+ <p class="muted">Demo countdown: 1 minute. You can change the seconds before starting.</p>
+ <div class="field"><label for="timerSeconds">Countdown duration (seconds)</label><input id="timerSeconds" type="number" min="1" value="60"></div>
+ <div class="timer" id="timerDisplay">01:00</div>
+ <button onclick="startTimer()">Start</button><button class="secondary" onclick="pauseTimer()">Pause</button><button class="danger" onclick="resetTimer()">Reset</button>
+ <div class="result" id="timerMessage">Timer is ready.</div>
+</div>
+<div class="tool" style="margin-top:20px">
+ <h3>30. Change the background of a selected book card</h3>
+ <p>Click the “Change card colour” button on any book card above. The selected card changes colour.</p>
+</div>
+</section>
+</main>
+<footer>Digital Library Portal · Web Technologies Practical Examination 2026/2027</footer>
+<script>
+// Shared sample collection used by the book search and array exercises.
+let books = ["The Hobbit","Pride and Prejudice","1984","The Secret Garden","Moby Dick","Jane Eyre"];
+let memberList = [];
+let timerRemaining = 60;
+let timerHandle = null;
+
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function renderBooks(){
+ const query=document.getElementById("bookSearch").value.toLowerCase();
+ const filtered=books.filter(t=>t.toLowerCase().includes(query));
+ document.getElementById("bookList").innerHTML=filtered.length?filtered.map((title,i)=>`<article class="book-card"><h3>${escapeHTML(title)}</h3><p class="muted">Collection book · ${i+1}</p><button class="secondary" onclick="removeBook(${books.indexOf(title)})">Remove</button></article>`).join(""):"<p>No matching books found.</p>";
+}
+function showAllBooks(){document.getElementById("bookSearch").value="";renderBooks();document.getElementById("bookMessage").textContent="Showing all books.";}
+function addBook(){const title=document.getElementById("newBook").value.trim();if(!title){alert("Please enter a book title.");return;}books.push(title);document.getElementById("newBook").value="";renderBooks();document.getElementById("bookMessage").textContent=`"${title}" was added to the collection.`;}
+function removeBook(index){const removed=books.splice(index,1);renderBooks();document.getElementById("bookMessage").textContent=removed.length?`Removed "${removed[0]}".`:"Book not found.";}
+
+function stringTask(n){
+ const title=document.getElementById("titleInput").value;
+ const desc=document.getElementById("descriptionInput").value;
+ let result="";
+ if(n===1) result=title.split("").reverse().join("");
+ if(n===2) result=title.length?`First: ${title[0]} | Third: ${title.length>=3?title[2]:"Not available"} | Last: ${title[title.length-1]}`:"Please enter a title.";
+ if(n===3){const words=desc.match(/[A-Za-z0-9'-]+/g)||[];result=words.length?words.reduce((a,b)=>b.length>a.length?b:a,""):"No words found.";}
+ if(n===4) result=title.toLowerCase();
+ if(n===5){const oldName=document.getElementById("authorOld").value;const newName=document.getElementById("authorNew").value;result=oldName?desc.replaceAll(oldName,newName):"Enter an author name to replace.";}
+ if(n===6){const words=desc.trim().match(/\b[\w'-]+\b/g)||[];const symbols=desc.match(/[^\w\s]/g)||[];result=`Words: ${words.length} | Special symbols: ${symbols.length}`;}
+ document.getElementById("s"+n).textContent=result;
+}
+function arrayTask(n){
+ const sample=["The Hobbit","Pride and Prejudice","1984","The Secret Garden","Moby Dick","Jane Eyre","The Hobbit"];
+ let out="";
+ if(n===7)out=sample.join(", ");
+ if(n===8)out=sample[3];
+ if(n===9){const count=Number(prompt("How many book titles do you want to enter?"));if(!Number.isInteger(count)||count<1||count>20){out="Please enter a number from 1 to 20."; }else{let entered=[];for(let i=0;i<count;i++){const value=prompt(`Enter book title ${i+1}:`);if(value===null)break;entered.push(value.trim());}out=entered.length?`Last entered book: ${entered[entered.length-1]}`:"No titles entered.";}}
+ if(n===10){const idx=sample.indexOf(document.getElementById("findTitle").value.trim());out=idx===-1?"Book not found.":`Book found at index ${idx} (array positions start at 0).`;}
+ if(n===11)out=sample.map(title=>title.toUpperCase()).join(" | ");
+ if(n===12)out=[...new Set(sample)].join(", ");
+ if(n===13){let arr=[...sample];let idx=Number(document.getElementById("removeIndex").value);if(!Number.isInteger(idx)||idx<0||idx>=arr.length)out="Enter a valid index from 0 to 6.";else{let removed=arr.splice(idx,1);out=`Removed: ${removed[0]} | Remaining: ${arr.join(", ")}`;}}
+ if(n===14){let arr=[...sample];let idx=Number(document.getElementById("insertIndex").value);let title=document.getElementById("insertTitle").value.trim();if(!title||!Number.isInteger(idx)||idx<0||idx>arr.length)out="Enter a title and an index from 0 to 7.";else{arr.splice(idx,0,title);out=arr.join(", ");}}
+ document.getElementById("a"+n).textContent=out;
+}
+function basicCalc(op){const a=Number(document.getElementById("calcA").value),b=Number(document.getElementById("calcB").value);let r;if(op==="/"&&b===0)r="Cannot divide by zero.";else{r=op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:a/b;}document.getElementById("c15").textContent=`Result: ${r}`;}
+function feeCalc(){const days=Number(document.getElementById("borrowDays").value);document.getElementById("c16").textContent=Number.isInteger(days)&&days>=0?`Borrowing fee: €${(days*.5).toFixed(2)}`:"Enter a non-negative whole number of days.";}
+function totalPrice(){const vals=[1,2,3].map(i=>Number(document.getElementById("price"+i).value));if(vals.some(v=>!Number.isFinite(v)||v<0)){document.getElementById("c17").textContent="Enter three valid non-negative prices.";return;}document.getElementById("c17").textContent=`Total price: €${vals.reduce((a,b)=>a+b,0).toFixed(2)}`;}
+function checkPalindrome(){const id=document.getElementById("bookId").value.trim();const normalized=id.toLowerCase().replace(/\s/g,"");document.getElementById("c18").textContent=normalized&&normalized===normalized.split("").reverse().join("")?"This book ID is a palindrome.":"This book ID is not a palindrome.";}
+function daysRemaining(){const value=document.getElementById("returnDate").value;if(!value){document.getElementById("c19").textContent="Please select a return date.";return;}const today=new Date();today.setHours(0,0,0,0);const target=new Date(value+"T00:00:00");const days=Math.ceil((target-today)/86400000);document.getElementById("c19").textContent=days>0?`${days} day(s) remaining.`:days===0?"The return date is today.":`${Math.abs(days)} day(s) overdue.`;}
+function membershipPopup(){const value=prompt("Enter your 8-digit membership number:");const valid=value!==null&&/^\d{8}$/.test(value);document.getElementById("v20").textContent=value===null?"Input cancelled.":valid?"Valid membership number.":"Invalid: membership number must contain exactly 8 digits.";}
+function comparePopup(){const a=prompt("Enter the first value:");if(a===null)return;const b=prompt("Enter the second value:");if(b===null)return;const numericA=a.trim()!==""&&Number.isFinite(Number(a));const numericB=b.trim()!==""&&Number.isFinite(Number(b));let result;if(numericA&&numericB)result=`Both are numeric. Sum = ${Number(a)+Number(b)}.`;else result=`At least one is a string. Combined text = ${a+b}`;document.getElementById("v21").textContent=result;}
+function validateQuantity(){const value=document.getElementById("quantity").value.trim();document.getElementById("v22").textContent=/^[1-9]\d*$/.test(value)?"Valid positive integer quantity.":"Invalid: enter a positive whole number greater than zero.";}
+function validateEmail(){const email=document.getElementById("emailCheck").value.trim();document.getElementById("v23").textContent=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)?"Valid email format.":"Invalid email format.";}
+
+document.getElementById("memberForm").addEventListener("submit",function(event){
+ event.preventDefault();
+ const name=document.getElementById("memberName").value.trim(),email=document.getElementById("memberEmail").value.trim(),phone=document.getElementById("memberPhone").value.trim(),category=document.getElementById("memberCategory").value,date=document.getElementById("registrationDate").value;
+ if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||!phone||!category||!date){document.getElementById("memberMessage").textContent="Please complete every field with valid information.";return;}
+ memberList.push({name,email,phone,category,date});renderMembers();document.getElementById("memberMessage").textContent=`${name} was registered successfully.`;this.reset();
+});
+document.getElementById("memberForm").addEventListener("reset",function(){memberList=[];renderMembers();document.getElementById("memberMessage").textContent="Form and registered member information have been cleared.";});
+function renderMembers(){const body=document.getElementById("memberRows");body.innerHTML=memberList.length?memberList.map((m,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(m.name)}</td><td>${escapeHTML(m.email)}</td><td>${escapeHTML(m.phone)}</td><td>${escapeHTML(m.category)}</td><td>${escapeHTML(m.date)}</td></tr>`).join(""):'<tr><td colspan="6">No members registered yet.</td></tr>';}
+
+const bookObjects=[
+ {title:"The Hobbit",author:"J. R. R. Tolkien",year:1937,category:"Fantasy",available:true},
+ {title:"Pride and Prejudice",author:"Jane Austen",year:1813,category:"Romance",available:false},
+ {title:"1984",author:"George Orwell",year:1949,category:"Dystopian",available:true}
+];
+function renderObjectCards(){document.getElementById("objectCards").innerHTML=bookObjects.map((book,i)=>`<article class="book-card" id="objectCard${i}"><h3>${escapeHTML(book.title)}</h3><p><strong>Author:</strong> ${escapeHTML(book.author)}</p><p><strong>Publication year:</strong> ${book.year}</p><p><strong>Category:</strong> ${escapeHTML(book.category)}</p><p><strong>Availability:</strong> ${book.available?'<span class="pill">Available</span>':'Not available'}</p><button onclick="changeCardColour(${i})">Change card colour</button></article>`).join("");}
+function changeCardColour(i){document.querySelectorAll("#objectCards .book-card").forEach(card=>card.classList.remove("selected"));document.getElementById("objectCard"+i).classList.add("selected");}
+function updateTimerDisplay(){const mins=Math.floor(timerRemaining/60),secs=timerRemaining%60;document.getElementById("timerDisplay").textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");}
+function startTimer(){if(timerHandle!==null)return;if(timerRemaining<=0){document.getElementById("timerMessage").textContent="Timer has ended. Press Reset to start again.";return;}document.getElementById("timerMessage").textContent="Countdown running.";timerHandle=setInterval(()=>{timerRemaining--;updateTimerDisplay();if(timerRemaining<=0){pauseTimer();document.getElementById("timerMessage").textContent="Borrowing countdown finished!";}},1000);}
+function pauseTimer(){if(timerHandle!==null){clearInterval(timerHandle);timerHandle=null;document.getElementById("timerMessage").textContent="Timer paused.";}}
+function resetTimer(){pauseTimer();const seconds=Number(document.getElementById("timerSeconds").value);timerRemaining=Number.isInteger(seconds)&&seconds>0?seconds:60;updateTimerDisplay();document.getElementById("timerMessage").textContent="Timer reset and ready.";}
+document.getElementById("timerSeconds").addEventListener("change",()=>{if(timerHandle===null)resetTimer();});
+renderBooks();renderObjectCards();updateTimerDisplay();
+</script>
+</body>
+</html>
